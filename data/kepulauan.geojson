@@ -1,0 +1,7 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"name":"Kepulauan Seribu Utara"},"geometry":{"type":"Point","coordinates":[106.5736,-5.6565]}},
+    {"type":"Feature","properties":{"name":"Kepulauan Seribu Selatan"},"geometry":{"type":"Point","coordinates":[106.4958,-5.7972]}}
+  ]
+}

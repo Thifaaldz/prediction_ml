@@ -1,0 +1,137 @@
+<div id="atlas" lang="id">
+  <header>
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12" fill="#00796c"/>
+        <path d="M20 34C18 31 9 23 9 16a11 11 0 0 1 22 0c0 7-9 15-11 18Z" fill="white"/>
+        <path d="M20 11v11m-5.5-5.5h11" stroke="#00796c" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div><strong>Jakarta Health Analytics</strong><small>Surveilans penyakit menular</small></div>
+    </div>
+    <div class="panels" role="group" aria-label="Panel analisis">
+        <button id="classification" aria-pressed="true" aria-controls="mapPage"><i data-icon="map"></i>Peta</button>
+        <button id="testing" aria-pressed="false" aria-controls="evaluation"><i data-icon="chart"></i>Hasil Pengujian</button>
+    </div>
+    <div class="metrics">
+      <div><small>Kasus tercatat</small><b id="total"></b></div>
+      <div><small>Kecamatan</small><b id="count"></b></div>
+      <div><small>Silhouette</small><b id="score"></b></div>
+    </div>
+    <div class="actions">
+      <span class="year"><i data-icon="calendar"></i><b id="year"></b></span>
+      <button id="method" title="Metode dan sumber data" aria-label="Metode dan sumber data"><i data-icon="info"></i></button>
+      <button id="download" aria-label="Unduh hasil CSV" title="Unduh hasil CSV"><i data-icon="download"></i><span>Unduh CSV</span></button>
+    </div>
+  </header>
+  <main id="mapPage">
+    <aside>
+      <div id="overview">
+      <section id="summary">
+        <div class="intro">
+          <div class="headline"><h1>Hasil klasifikasi</h1>
+            <label class="choose"><select id="k" aria-label="Jumlah klaster K-Means">
+              <option value="2">K = 2</option><option selected value="3">K = 3</option><option value="4">K = 4</option>
+              <option value="5">K = 5</option><option value="6">K = 6</option>
+            </select><i data-icon="down"></i></label>
+          </div>
+          <p id="subtitle"></p>
+          <div id="groups"></div>
+          <div class="filters">
+            <label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="Cari kecamatan..." aria-label="Cari kecamatan"></label>
+            <button id="filter" title="Filter wilayah" aria-label="Filter wilayah" aria-expanded="false"><i data-icon="filter"></i></button>
+          </div>
+          <select id="city" aria-label="Filter kota atau kabupaten" hidden><option value="">Semua wilayah</option></select>
+          <div class="listhead"><span id="shown" aria-live="polite"></span><button id="sort">Kasus <i data-icon="sort"></i></button></div>
+        </div>
+        <div id="list"></div>
+      </section>
+      </div>
+      <section id="detail" hidden></section>
+    </aside>
+    <section id="map" aria-label="Peta interaktif kecamatan DKI Jakarta">
+      <div id="canvas">
+        <div id="tiles"></div>
+        <svg id="polygons" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="mode float">
+        <button id="land" aria-pressed="true"><i data-icon="map"></i>Daratan</button>
+        <button id="islands" aria-pressed="false">Kep. Seribu</button>
+      </div>
+      <button id="layers" class="float" title="Lapisan peta" aria-expanded="false" aria-label="Lapisan peta"><i data-icon="layers"></i></button>
+      <div id="layerbox" class="float" hidden>
+        <label><input type="checkbox" id="basemap" checked> OpenStreetMap</label>
+        <label><input type="checkbox" id="names" checked> Nama kecamatan</label>
+        <label><input type="checkbox" id="boundaries"> Garis batas Jakarta Selatan</label>
+      </div>
+      <div id="zoom">
+        <button class="float" id="reset" title="Kembali ke tampilan awal" aria-label="Kembali ke tampilan awal"><i data-icon="focus"></i></button>
+        <div class="float">
+          <button id="plus" aria-label="Perbesar"><i data-icon="plus"></i></button>
+          <button id="minus" aria-label="Perkecil"><i data-icon="minus"></i></button>
+        </div>
+      </div>
+      <div id="legend" class="float">
+        <button id="fold" aria-expanded="true">Profil kasus <i data-icon="down"></i></button>
+        <div id="keys"></div>
+      </div>
+      <span id="offline" hidden>Peta dasar tidak terhubung</span>
+      <div id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+      <div id="tip" class="float" hidden></div>
+    </section>
+  </main>
+  <section id="evaluation" hidden aria-label="Hasil pengujian K-Means">
+    <div class="report">
+      <div class="headline reportHeading">
+        <div>
+          <h1>Hasil pengujian K-Means</h1>
+          <p id="scope"></p>
+        </div>
+        <div class="kPicker" id="testK" role="group" aria-label="Pilih jumlah klaster"></div>
+      </div>
+      <div class="reportGrid">
+        <section class="reportCard matrixCard">
+          <div class="headline">
+            <h2>Matriks</h2>
+            <div class="matrixTools">
+              <select id="matrixType" aria-label="Jenis matriks">
+                <option value="distances">Jarak antarklaster</option>
+                <option value="profile">Profil penyakit</option>
+                <option value="agreement">Stabilitas antar-seed</option>
+              </select>
+              <button id="matrixDownload" aria-label="Unduh matriks CSV" title="Unduh matriks CSV"><i data-icon="download"></i></button>
+            </div>
+          </div>
+          <p id="matrixCaption"></p>
+          <div class="matrixViewport"><div id="matrix"><!-- MATRICES --></div></div>
+          <div id="matrixScale"></div>
+        </section>
+        <section class="reportCard curve">
+          <h2>Grafik Elbow</h2>
+          <p>Perhatikan kapan penurunan SSE mulai melambat saat K bertambah.</p>
+          <div id="elbow"><!-- ELBOW --></div>
+        </section>
+        <section class="reportCard">
+          <h2>Perbandingan model</h2>
+          <p>Pilih baris untuk mengganti K. Panah menunjukkan arah skor yang lebih baik.</p>
+          <div id="comparison" aria-label="Perbandingan metrik K-Means"></div>
+        </section>
+        <section class="reportCard" id="distribution" aria-live="polite"></section>
+      </div>
+        <details class="reportCard">
+          <summary>Cara membaca hasil</summary>
+          <p><b>Silhouette</b> mendekati 1 jika anggota klaster lebih dekat dengan kelompoknya sendiri daripada kelompok lain.</p>
+          <p><b>Davies–Bouldin Index (DBI)</b> yang lebih kecil menunjukkan klaster lebih rapat dan terpisah.</p>
+          <p><b>Adjusted Rand Index (ARI)</b> mendekati 1 jika pembagian kecamatan konsisten saat inisialisasi diulang.</p>
+          <p><b>SSE</b> adalah jumlah kuadrat jarak ke pusat klaster pada data yang sudah distandardisasi.</p>
+          <p id="protocol"></p>
+        </details>
+    </div>
+  </section>
+  <dialog id="about">
+    <div class="headline"><h2>Metode klasifikasi</h2><button id="close" aria-label="Tutup"><i data-icon="close"></i></button></div>
+    <div id="description"></div>
+    <h3>Data dan peta</h3>
+    <p>Lembar Data pada Excel surveilans penyakit. Jumlah tujuh indikator dijumlahkan sebagai kasus tercatat. Satu orang dapat tercatat lebih dari sekali. AFP nonpolio dikecualikan.</p>
+    <p>Garis batas tambahan dari jakarta.geojson mencakup Jakarta Selatan. Peta menggunakan <a href="https://github.com/SakifAbdillah/jakartaKecamatanGeoJSON" target="_blank" rel="noopener">42 poligon daratan</a> dan dua titik perwakilan Kepulauan Seribu, <a href="https://mapcarta.com/id/N5112219721" target="_blank" rel="noopener">Utara</a> dan <a href="https://mapcarta.com/25556824" target="_blank" rel="noopener">Selatan</a>. Batas bersifat indikatif.</p>
+  </dialog>
+</div>
